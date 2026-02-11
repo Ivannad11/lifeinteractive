@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Лайфинтерактив">
+<title>Лайфинтерактив — ВКС</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box}
+
+  :root{
+    --bg:#05090e;
+    --bg2:#0b1120;
+    --bg-card:#111827;
+    --bg-card2:#162036;
+    --border:#1e2d4a;
+    --border-light:#2a3f6a;
+    --accent:#3b82f6;
+    --accent2:#60a5fa;
+    --accent-glow:rgba(59,130,246,0.12);
+    --accent-glow2:rgba(59,130,246,0.06);
+    --green:#22c55e;
+    --green-glow:rgba(34,197,94,0.12);
+    --red:#ef4444;
+    --red-dim:rgba(239,68,68,0.15);
+    --orange:#f59e0b;
+    --text:#f1f5f9;
+    --text-sec:#94a3b8;
+    --text-muted:#475569;
+    --safe-top:env(safe-area-inset-top,20px);
+    --safe-bottom:env(safe-area-inset-bottom,20px);
+  }
+
+  html,body{
+    font-family:'Inter',-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    height:100%;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+
+  .slider{
+    height:100%;
+    transition:transform 0.5s cubic-bezier(0.22,1,0.36,1);
+    will-change:transform;
+  }
+
+  .slide{
+    height:100vh;
+    height:100dvh;
+    padding:calc(var(--safe-top)+56px) 24px calc(var(--safe-bottom)+70px);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .slide::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.02) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(59,130,246,0.02) 1px,transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+  }
+
+  .slide>*{position:relative;z-index:1}
+
+  /* NAV */
+  .nav{
+    position:fixed;
+    top:0;left:0;right:0;
+    padding:calc(var(--safe-top)+10px) 24px 10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    z-index:100;
+    background:linear-gradient(var(--bg) 60%,transparent);
+  }
+  .nav-logo{font-size:13px;font-weight:800;color:var(--accent2);letter-spacing:0.5px}
+  .nav-counter{font-size:12px;font-weight:500;color:var(--text-muted);letter-spacing:1px}
+
+  /* DOTS */
+  .dots{
+    position:fixed;right:8px;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:7px;z-index:100;
+  }
+  .dot{
+    width:5px;height:5px;border-radius:50%;
+    background:var(--text-muted);transition:all 0.4s;
+  }
+  .dot.active{background:var(--accent);height:18px;border-radius:3px}
+
+  /* HINT */
+  .hint{
+    position:fixed;
+    bottom:calc(var(--safe-bottom)+14px);
+    left:50%;transform:translateX(-50%);
+    font-size:11px;color:var(--text-muted);letter-spacing:1px;
+    z-index:100;display:flex;align-items:center;gap:5px;
+    transition:opacity 0.5s;
+  }
+  .hint-arr{animation:bup 1.5s ease infinite;font-size:13px}
+  @keyframes bup{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+  /* TYPOGRAPHY */
+  .tag{
+    display:inline-block;padding:5px 14px;
+    border:1px solid var(--accent);color:var(--accent2);
+    font-size:10px;font-weight:700;letter-spacing:2.5px;
+    text-transform:uppercase;border-radius:100px;margin-bottom:16px;
+  }
+  h1{font-size:42px;font-weight:900;line-height:1.05;letter-spacing:-1px;margin-bottom:10px}
+  h2{font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-0.3px;margin-bottom:12px}
+  h3{font-size:17px;font-weight:700;line-height:1.3;margin-bottom:5px}
+  .t{font-size:14px;line-height:1.6;color:var(--text-sec)}
+  .acc{color:var(--accent2)}
+  .grn{color:var(--green)}
+  .rd{color:var(--red)}
+
+  .divider{width:44px;height:3px;background:var(--accent);border-radius:2px;margin:14px 0}
+
+  /* CARDS */
+  .card{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:16px;padding:18px;margin-bottom:8px;
+  }
+  .card-accent{border-color:var(--accent);background:linear-gradient(135deg,var(--accent-glow),var(--bg-card))}
+  .card h3{font-size:15px;margin-bottom:4px}
+  .card .t{font-size:13px;line-height:1.5}
+
+  /* BADGE */
+  .badge{
+    display:inline-block;padding:4px 10px;border-radius:8px;
+    font-size:11px;font-weight:600;margin-bottom:8px;
+  }
+  .badge-red{background:var(--red-dim);color:var(--red)}
+  .badge-green{background:var(--green-glow);color:var(--green)}
+  .badge-blue{background:var(--accent-glow);color:var(--accent2)}
+
+  /* STATS ROW */
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .stat{
+    flex:1;min-width:80px;
+    padding:12px 14px;background:var(--bg-card);
+    border:1px solid var(--border);border-radius:14px;
+    text-align:center;
+  }
+  .stat-val{font-size:22px;font-weight:800;color:var(--accent2);margin-bottom:2px}
+  .stat-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+
+  /* LIST ITEMS */
+  .li{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:14px 16px;background:var(--bg-card);
+    border:1px solid var(--border);border-radius:14px;
+    margin-bottom:7px;
+  }
+  .li-icon{
+    width:32px;height:32px;border-radius:10px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;background:var(--accent-glow);
+  }
+  .li-text h3{font-size:14px;margin-bottom:2px}
+  .li-text .t{font-size:12px;line-height:1.4}
+
+  /* EQUIPMENT GRID */
+  .eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .eq{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:14px;padding:16px 14px;text-align:center;
+  }
+  .eq-icon{font-size:28px;margin-bottom:8px}
+  .eq h3{font-size:13px;font-weight:600;margin-bottom:0;color:var(--text)}
+
+  /* TIMELINE */
+  .tl{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+  .tl-line{
+    display:flex;flex-direction:column;align-items:center;flex-shrink:0;
+  }
+  .tl-dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--accent);flex-shrink:0;
+  }
+  .tl-bar{width:2px;flex:1;background:var(--border);margin-top:4px;min-height:30px}
+  .tl-content h3{font-size:15px;margin-bottom:3px}
+  .tl-content .t{font-size:12px;line-height:1.4}
+
+  /* FEATURES */
+  .feat{
+    display:flex;gap:10px;align-items:flex-start;
+    margin-bottom:10px;
+  }
+  .feat-dot{
+    width:6px;height:6px;border-radius:50%;background:var(--accent);
+    flex-shrink:0;margin-top:6px;
+  }
+  .feat .t{font-size:13px;line-height:1.5}
+  .feat strong{color:var(--text);font-weight:600}
+
+  /* CTA */
+  .cta-center{text-align:center;display:flex;flex-direction:column;align-items:center}
+  .cta-center h2{text-align:center}
+  .cta-center .t{text-align:center;max-width:300px}
+
+  .cta-btn{
+    display:block;width:100%;max-width:300px;padding:16px;
+    background:var(--accent);color:#fff;
+    font-family:'Inter',sans-serif;font-size:16px;font-weight:700;
+    border:none;border-radius:16px;text-align:center;
+    text-decoration:none;margin-bottom:10px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;transition:transform 0.15s;
+  }
+  .cta-btn:active{transform:scale(0.97)}
+  .cta-btn-ghost{
+    display:block;width:100%;max-width:300px;padding:14px;
+    background:none;color:var(--text-sec);
+    font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
+    border:1px solid var(--border);border-radius:16px;
+    text-align:center;text-decoration:none;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .contact-pill{
+    padding:10px 16px;background:var(--bg-card);
+    border:1px solid var(--border);border-radius:12px;text-align:center;
+  }
+  .contact-pill-label{font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:2px}
+  .contact-pill-value{font-size:14px;font-weight:600;color:var(--text)}
+
+  /* GLOW */
+  .glow{
+    position:absolute;width:260px;height:260px;
+    background:radial-gradient(circle,rgba(59,130,246,0.1),transparent 70%);
+    pointer-events:none;
+  }
+  .cover-line{
+    position:absolute;bottom:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--accent),transparent);z-index:2;
+  }
+
+  /* SCROLL */
+  .scroll{
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 130px);
+    padding-right:4px;
+  }
+  .scroll::-webkit-scrollbar{width:0}
+
+  /* ANIMATIONS */
+  .ai{opacity:0;transform:translateY(28px);transition:opacity 0.6s ease,transform 0.6s ease}
+  .ai.v{opacity:1;transform:translateY(0)}
+  .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+  .d4{transition-delay:.4s}.d5{transition-delay:.5s}.d6{transition-delay:.6s}
+  .d7{transition-delay:.7s}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-logo">ЛАЙФИНТЕРАКТИВ</div>
+  <div class="nav-counter" id="cnt">1 / 6</div>
+</div>
+
+<div class="dots" id="dots">
+  <div class="dot active" data-i="0"></div>
+  <div class="dot" data-i="1"></div>
+  <div class="dot" data-i="2"></div>
+  <div class="dot" data-i="3"></div>
+  <div class="dot" data-i="4"></div>
+  <div class="dot" data-i="5"></div>
+</div>
+
+<div class="hint" id="hint">
+  <span class="hint-arr">↑</span> листайте вверх
+</div>
+
+<div class="slider" id="slider">
+
+
+<!-- ═══════ 1. ОБЛОЖКА ═══════ -->
+<div class="slide">
+  <div class="glow" style="top:20%;left:-40px"></div>
+  <div class="ai">
+    <div class="tag">ВКС 2026</div>
+  </div>
+  <h1 class="ai d1">Лайф<span class="acc">интерактив</span></h1>
+  <div class="divider ai d2"></div>
+  <p class="t ai d3" style="margin-bottom:20px;">
+    Полный цикл импортозамещения систем видеоконференцсвязи — от&nbsp;поставки оборудования до&nbsp;сертифицированного ПО&nbsp;и&nbsp;сервисной поддержки
+  </p>
+  <div class="stats ai d4">
+    <div class="stat">
+      <div class="stat-val">3000</div>
+      <div class="stat-label">комплектов ВКС</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">89</div>
+      <div class="stat-label">регионов</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">200+</div>
+      <div class="stat-label">проектов</div>
+    </div>
+  </div>
+  <div class="ai d5" style="display:flex;gap:8px;flex-wrap:wrap;">
+    <div class="badge badge-green">Реестр Минцифры</div>
+    <div class="badge badge-blue">ФСТЭК</div>
+    <div class="badge badge-blue">Ростест</div>
+  </div>
+  <div class="cover-line"></div>
+</div>
+
+
+<!-- ═══════ 2. ПРОБЛЕМА — ИМПОРТОЗАМЕЩЕНИЕ ═══════ -->
+<div class="slide">
+  <div class="ai"><div class="tag">Контекст</div></div>
+  <h2 class="ai d1">Иностранные ВКС<br><span class="rd">ушли из России</span></h2>
+  <div class="scroll">
+    <div class="card ai d2" style="border-color:var(--red);background:linear-gradient(135deg,var(--red-dim),var(--bg-card));">
+      <div class="badge badge-red">Больше недоступны</div>
+      <p class="t">Cisco, Poly (Polycom), Avaya — прекратили поставки, поддержку и&nbsp;обновление на&nbsp;территории РФ</p>
+    </div>
+    <div class="card card-accent ai d3">
+      <div class="badge badge-blue">Указ № 250</div>
+      <p class="t">До <strong style="color:var(--text)">1 января 2028</strong> иностранное ПО&nbsp;должно быть заменено на&nbsp;решения из&nbsp;реестров Минцифры</p>
+    </div>
+    <div class="card ai d4">
+      <h3>Что это значит</h3>
+      <p class="t">Организациям необходим надёжный партнёр, который обеспечит миграцию на&nbsp;отечественные решения — с&nbsp;сохранением качества связи, безопасности данных и&nbsp;совместимости с&nbsp;существующей инфраструктурой</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════ 3. РЕШЕНИЕ ═══════ -->
+<div class="slide">
+  <div class="ai"><div class="tag">Наше решение</div></div>
+  <h2 class="ai d1">Полный цикл<br><span class="acc">импортозамещения</span></h2>
+  <div class="scroll">
+    <div class="li ai d2">
+      <div class="li-icon">🖥</div>
+      <div class="li-text">
+        <h3>Серверы</h3>
+        <p class="t">Высокопроизводительные серверы на&nbsp;базе российских технологий</p>
+      </div>
+    </div>
+    <div class="li ai d3">
+      <div class="li-icon">📹</div>
+      <div class="li-text">
+        <h3>PTZ-камеры</h3>
+        <p class="t">Профессиональные камеры для переговорных и&nbsp;конференц-залов</p>
+      </div>
+    </div>
+    <div class="li ai d3">
+      <div class="li-icon">🎙</div>
+      <div class="li-text">
+        <h3>Микрофоны и гарнитуры</h3>
+        <p class="t">Аудиооборудование для чистой передачи голоса</p>
+      </div>
+    </div>
+    <div class="li ai d4">
+      <div class="li-icon">📺</div>
+      <div class="li-text">
+        <h3>Кодеки и видеобары</h3>
+        <p class="t">Аппаратные решения для ВКС любого масштаба</p>
+      </div>
+    </div>
+    <div class="li ai d4">
+      <div class="li-icon">🔊</div>
+      <div class="li-text">
+        <h3>Спикерфоны</h3>
+        <p class="t">Компактные устройства для малых и средних переговорных</p>
+      </div>
+    </div>
+    <div class="li ai d5">
+      <div class="li-icon">🔌</div>
+      <div class="li-text">
+        <h3>Коммутаторы и терминалы</h3>
+        <p class="t">Сетевая инфраструктура и&nbsp;терминалы ВКС</p>
+      </div>
+    </div>
+    <div class="li ai d5">
+      <div class="li-icon">📡</div>
+      <div class="li-text">
+        <h3>Каналы связи</h3>
+        <p class="t">Защищённые каналы для закрытых систем видеоконференции</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════ 4. ПО — ВОЗМОЖНОСТИ ═══════ -->
+<div class="slide">
+  <div class="ai"><div class="tag">Программное обеспечение</div></div>
+  <h2 class="ai d1">Сертифицированное ПО<br><span class="acc">для&nbsp;ВКС</span></h2>
+  <p class="t ai d2" style="margin-bottom:14px;">Защита и&nbsp;хранение данных на&nbsp;территории РФ. Полная совместимость с&nbsp;отечественным оборудованием.</p>
+  <div class="scroll">
+    <div class="feat ai d3">
+      <div class="feat-dot"></div>
+      <p class="t"><strong>Эффект присутствия</strong> — telepresence-качество видеосвязи для&nbsp;комфортных совещаний</p>
+    </div>
+    <div class="feat ai d3">
+      <div class="feat-dot"></div>
+      <p class="t"><strong>Синхронный перевод</strong> — встроенная функция перевода на&nbsp;серверах «Винтео»</p>
+    </div>
+    <div class="feat ai d4">
+      <div class="feat-dot"></div>
+      <p class="t"><strong>Автопротоколирование</strong> — система автоматического протоколирования сеансов ВКС</p>
+    </div>
+    <div class="feat ai d4">
+      <div class="feat-dot"></div>
+      <p class="t"><strong>Конструктор раскладок</strong> — гибкая настройка отображения участников на&nbsp;сервере</p>
+    </div>
+    <div class="feat ai d5">
+      <div class="feat-dot"></div>
+      <p class="t"><strong>Брендирование</strong> — кастомизация сервера логотипом заказчика</p>
+    </div>
+    <div class="feat ai d5">
+      <div class="feat-dot"></div>
+      <p class="t"><strong>Мультивендорность</strong> — поддержка ИТ-инфраструктуры из&nbsp;решений разных производителей</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════ 5. ПОЛНЫЙ ЦИКЛ УСЛУГ ═══════ -->
+<div class="slide">
+  <div class="ai"><div class="tag">Услуги</div></div>
+  <h2 class="ai d1">Полный цикл <span class="acc">под&nbsp;ключ</span></h2>
+  <div class="scroll">
+    <div class="tl ai d2">
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-bar"></div></div>
+      <div class="tl-content">
+        <h3>Поставка оборудования</h3>
+        <p class="t">Контрактное производство с&nbsp;сертификацией Ростест. Собственный бренд Astragraphic.</p>
+      </div>
+    </div>
+    <div class="tl ai d3">
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-bar"></div></div>
+      <div class="tl-content">
+        <h3>Монтаж и пусконаладка</h3>
+        <p class="t">Установка, настройка и&nbsp;интеграция в&nbsp;существующую ИТ-инфраструктуру</p>
+      </div>
+    </div>
+    <div class="tl ai d4">
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-bar"></div></div>
+      <div class="tl-content">
+        <h3>Программное обеспечение</h3>
+        <p class="t">Внедрение ПО с&nbsp;синхронным переводом, протоколированием и&nbsp;telepresence</p>
+      </div>
+    </div>
+    <div class="tl ai d5">
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-bar"></div></div>
+      <div class="tl-content">
+        <h3>Обслуживание</h3>
+        <p class="t">Поддержка на&nbsp;весь срок эксплуатации. Мультивендорная инфраструктура.</p>
+      </div>
+    </div>
+    <div class="tl ai d6">
+      <div class="tl-line"><div class="tl-dot" style="background:var(--green)"></div></div>
+      <div class="tl-content">
+        <h3 style="color:var(--green)">89 регионов на связи</h3>
+        <p class="t">3000 комплектов оборудования в&nbsp;закрытой системе видеоконференции по всей России</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════ 6. CTA ═══════ -->
+<div class="slide">
+  <div class="cta-center">
+    <div class="glow" style="top:25%;left:50%;transform:translateX(-50%)"></div>
+    <div class="ai"><div class="tag">Контакты</div></div>
+    <h2 class="ai d1">Обсудим<br><span class="acc">ваш проект?</span></h2>
+    <p class="t ai d2" style="margin-bottom:20px;">
+      Расскажите о&nbsp;вашей задаче — подберём решение по&nbsp;импортозамещению ВКС и&nbsp;рассчитаем стоимость
+    </p>
+    <a class="cta-btn ai d3" href="tel:+78005550481">+7 (800) 555 04 81</a>
+    <a class="cta-btn-ghost ai d4" href="mailto:info@lifeinteractive.ru">info@lifeinteractive.ru</a>
+    <div style="display:flex;gap:10px;margin-top:18px;justify-content:center" class="ai d5">
+      <div class="contact-pill">
+        <div class="contact-pill-label">Адрес</div>
+        <div class="contact-pill-value" style="font-size:12px;">Москва, Мясницкая, 47</div>
+      </div>
+      <div class="contact-pill">
+        <div class="contact-pill-label">Сайт</div>
+        <div class="contact-pill-value" style="font-size:12px;">lifeinteractive.ru</div>
+      </div>
+    </div>
+    <div class="ai d6" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:16px;">
+      <div class="badge badge-green">Реестр Минцифры</div>
+      <div class="badge badge-blue">ФСТЭК</div>
+      <div class="badge badge-blue">Ростест</div>
+      <div class="badge badge-blue">200+ проектов</div>
+    </div>
+  </div>
+  <div class="cover-line"></div>
+</div>
+
+
+</div>
+
+<script>
+const slider=document.getElementById('slider');
+const slides=document.querySelectorAll('.slide');
+const dots=document.querySelectorAll('.dot');
+const cnt=document.getElementById('cnt');
+const hint=document.getElementById('hint');
+const total=slides.length;
+let cur=0,startY=0,dragging=false,translate=0,prev=0,anim=false;
+
+function goTo(i){
+  if(anim)return;
+  if(i<0)i=0;if(i>=total)i=total-1;
+  if(i===cur)return;
+  anim=true;cur=i;
+  const vh=window.innerHeight;
+  translate=-cur*vh;prev=translate;
+  slider.style.transform=`translateY(${translate}px)`;
+  cnt.textContent=`${cur+1} / ${total}`;
+  dots.forEach((d,idx)=>d.classList.toggle('active',idx===cur));
+  if(cur>0)hint.style.opacity='0';
+  trigAnim(cur);
+  setTimeout(()=>{anim=false},550);
+}
+
+function trigAnim(idx){
+  slides.forEach((s,i)=>{
+    if(i!==idx)s.querySelectorAll('.ai').forEach(e=>e.classList.remove('v'));
+  });
+  slides[idx].querySelectorAll('.ai').forEach(e=>e.classList.add('v'));
+}
+
+trigAnim(0);
+
+slider.addEventListener('touchstart',e=>{
+  const sc=e.target.closest('.scroll');
+  if(sc){
+    const t=sc.scrollTop<=0;
+    const b=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1;
+    if(sc.scrollHeight>sc.clientHeight&&!t&&!b)return;
+  }
+  dragging=true;startY=e.touches[0].clientY;
+  slider.style.transition='none';
+});
+
+slider.addEventListener('touchmove',e=>{
+  if(!dragging)return;
+  const diff=e.touches[0].clientY-startY;
+  const sc=e.target.closest('.scroll');
+  if(sc&&sc.scrollHeight>sc.clientHeight){
+    const t=sc.scrollTop<=0;
+    const b=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1;
+    if(diff>0&&!t)return;
+    if(diff<0&&!b)return;
+  }
+  translate=prev+diff;
+  slider.style.transform=`translateY(${translate}px)`;
+});
+
+slider.addEventListener('touchend',()=>{
+  if(!dragging)return;
+  dragging=false;
+  slider.style.transition='transform 0.5s cubic-bezier(0.22,1,0.36,1)';
+  const diff=translate-prev;
+  if(diff<-50)goTo(cur+1);
+  else if(diff>50)goTo(cur-1);
+  else{translate=prev;slider.style.transform=`translateY(${translate}px)`}
+});
+
+let wt;
+window.addEventListener('wheel',e=>{
+  if(anim)return;
+  clearTimeout(wt);
+  wt=setTimeout(()=>{
+    if(e.deltaY>30)goTo(cur+1);
+    else if(e.deltaY<-30)goTo(cur-1);
+  },50);
+},{passive:true});
+
+window.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key===' '){e.preventDefault();goTo(cur+1)}
+  if(e.key==='ArrowUp'){e.preventDefault();goTo(cur-1)}
+});
+
+dots.forEach(d=>d.addEventListener('click',()=>goTo(parseInt(d.dataset.i))));
+
+window.addEventListener('resize',()=>{
+  const vh=window.innerHeight;
+  translate=-cur*vh;prev=translate;
+  slider.style.transition='none';
+  slider.style.transform=`translateY(${translate}px)`;
+});
+</script>
+
+</body>
+</html>
